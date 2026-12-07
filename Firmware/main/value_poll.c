@@ -246,6 +246,10 @@ static void connect_error(esp_http_client_handle_t client, esp_err_t e,
     int tls_code = 0, tls_flags = 0;
     esp_err_t tls = esp_http_client_get_and_clear_last_tls_error(client, &tls_code,
                                                                 &tls_flags);
+    // esp-tls stores the mbedTLS return value already negated (-ret), so the
+    // code arrives positive. Print its magnitude after a minus sign, as mbedTLS
+    // documents it (-0x3000), whichever sign a future esp-tls hands back.
+    unsigned tls_mag = tls_code < 0 ? (unsigned)-tls_code :(unsigned)tls_code;
     switch (tls) {
     case ESP_OK:
         snprintf(err, errsz, "%s", esp_err_to_name(e));
@@ -269,16 +273,16 @@ static void connect_error(esp_http_client_handle_t client, esp_err_t e,
                      (unsigned)tls_flags);
         } else {
             snprintf(err, errsz, "TLS handshake failed (-0x%04x)",
-                     (unsigned)-tls_code);
+                     tls_mag);
         }
         break;
     default:
         snprintf(err, errsz, "%s (-0x%04x)", esp_err_to_name(tls),
-                 (unsigned)-tls_code);
+                 tls_mag);
         break;
     }
     ESP_LOGW(TAG, "connect failed: %s, esp-tls %s, code -0x%04x, flags 0x%x",
-             esp_err_to_name(e), esp_err_to_name(tls), (unsigned)-tls_code,
+             esp_err_to_name(e), esp_err_to_name(tls), tls_mag,
              (unsigned)tls_flags);
 }
 

@@ -4,6 +4,13 @@ All notable changes to the firmware are documented here.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.12.2] - 2026-12-07
+
+### Fixed
+
+- HTTPS to hosts with a Google Trust Services certificate still failed the handshake with mbedTLS -0x3000. n8n cloud moved to such a certificate on 2026-11-13, and the URL poll has failed on every attempt since. The chain ends in GTS Root R4 signed by GlobalSign Root CA, which ESP-IDF 6 dropped from its bundle; GlobalSign Root CA is now added to the bundle from `Firmware/certs/`, and the cross-signed verification turned on in 2.12.1, which did not pass this chain on the device, is off again. This applies to the poller, webhooks, MQTT and OTA
+- The poll status printed mbedTLS error codes with the wrong sign, `-0xffffd000` for `-0x3000`, because esp-tls hands the code over already negated
+
 ## [2.12.1] - 2026-10-29
 
 ### Fixed

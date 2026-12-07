@@ -28,10 +28,14 @@ CONFIG_ESP_HTTPS_OTA_ALLOW_HTTP=y
 
 # Certificate bundle: some hosts send a cross-signed root as the last
 # certificate (Google Trust Services sends GTS Root R4 signed by GlobalSign
-# Root CA, which is no longer in the bundle). Without this the bundle looks up
-# only the issuer of that last certificate and the handshake fails, although
-# GTS Root R4 itself is in the bundle. Costs about 700 bytes of heap.
-CONFIG_MBEDTLS_CERTIFICATE_BUNDLE_CROSS_SIGNED_VERIFY=y
+# Root CA, which ESP-IDF 6 removed from the bundle). The bundle looks up the
+# issuer of that last certificate, so GlobalSign Root CA is added back from
+# certs/ (path relative to the project root). It expires on 2028-01-28, the
+# same day as the GTS Root R4 cross-certificate it exists for.
+# CROSS_SIGNED_VERIFY (2.12.1) was meant to cover the same chain but failed it
+# on the device with -0x3000, so it stays off.
+CONFIG_MBEDTLS_CUSTOM_CERTIFICATE_BUNDLE=y
+CONFIG_MBEDTLS_CUSTOM_CERTIFICATE_BUNDLE_PATH="certs/globalsign_root_ca.pem"
 
 # HTTP server: enough room for the embedded web UI
 CONFIG_HTTPD_MAX_REQ_HDR_LEN=2048
